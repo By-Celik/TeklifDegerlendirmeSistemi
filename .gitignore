@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Yerel veritabanı ve üretilen Excel çıktıları
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+cikti/*.xlsx
+cikti/*.xls
+
+# IDE / Sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
