@@ -10,4 +10,5 @@ class TeklifKalemi:
     firma_id: int
     birim_fiyat: Optional[float] = None  # Teklif verilmediyse None
     para_birimi: str = "EUR"
+    malzeme_durumu: str = "Malzemeli"  # "Malzemeli" veya "Malzemesiz"
     id: Optional[int] = None

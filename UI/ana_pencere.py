@@ -405,11 +405,21 @@ class AnaPencere(tk.Tk):
         self.cmb_teklif_pb.set("EUR")
         self.cmb_teklif_pb.pack(side="left", padx=6)
 
+        ttk.Label(giris_bar, text="Durum:", style=self.STIL_KART_LABEL).pack(side="left")
+        self.cmb_malzeme_durumu = ttk.Combobox(
+            giris_bar, values=["Malzemeli", "Malzemesiz"], state="readonly", width=12
+        )
+        self.cmb_malzeme_durumu.set("Malzemeli")
+        self.cmb_malzeme_durumu.pack(side="left", padx=6)
+
         ttk.Button(giris_bar, text="Fiyatı Kaydet", style=self.STIL_BTN_YESIL, command=self._teklif_fiyati_kaydet).pack(side="left", padx=6)
         ttk.Button(giris_bar, text="Temizle (Teklif Yok)", command=self._teklif_fiyati_temizle).pack(side="left")
 
         self.tree_fiyat_giris = ttk.Treeview(
-            sag, columns=("malzeme_id", "kod", "aciklama", "miktar", "fiyat", "pb", "baz_toplam"), show="headings", height=16
+            sag,
+            columns=("malzeme_id", "kod", "aciklama", "miktar", "fiyat", "pb", "malzeme_durumu", "baz_toplam"),
+            show="headings",
+            height=16,
         )
         self.tree_fiyat_giris.heading("malzeme_id", text="ID")
         self.tree_fiyat_giris.heading("kod", text="Ürün Kodu")
@@ -417,15 +427,17 @@ class AnaPencere(tk.Tk):
         self.tree_fiyat_giris.heading("miktar", text="Miktar")
         self.tree_fiyat_giris.heading("fiyat", text="Teklif Birim")
         self.tree_fiyat_giris.heading("pb", text="PB")
+        self.tree_fiyat_giris.heading("malzeme_durumu", text="Durum")
         self.tree_fiyat_giris.heading("baz_toplam", text="Baz PB Toplam")
 
         self.tree_fiyat_giris.column("malzeme_id", width=40, anchor="center")
-        self.tree_fiyat_giris.column("kod", width=130)
-        self.tree_fiyat_giris.column("aciklama", width=190)
-        self.tree_fiyat_giris.column("miktar", width=80, anchor="e")
-        self.tree_fiyat_giris.column("fiyat", width=95, anchor="e")
-        self.tree_fiyat_giris.column("pb", width=50, anchor="center")
-        self.tree_fiyat_giris.column("baz_toplam", width=115, anchor="e")
+        self.tree_fiyat_giris.column("kod", width=120)
+        self.tree_fiyat_giris.column("aciklama", width=175)
+        self.tree_fiyat_giris.column("miktar", width=75, anchor="e")
+        self.tree_fiyat_giris.column("fiyat", width=90, anchor="e")
+        self.tree_fiyat_giris.column("pb", width=45, anchor="center")
+        self.tree_fiyat_giris.column("malzeme_durumu", width=95, anchor="center")
+        self.tree_fiyat_giris.column("baz_toplam", width=110, anchor="e")
         self.tree_fiyat_giris.pack(fill="both", expand=True)
         self.tree_fiyat_giris.bind(self.OLAY_TABLO_SECIM, self._fiyat_satiri_secildi)
 
@@ -1031,12 +1043,15 @@ class AnaPencere(tk.Tk):
                 baz_top = round(baz_birim * m.miktar, 2)
                 fiyat_str = f"{tk_kayit.birim_fiyat:,.4f}".rstrip("0").rstrip(".")
                 pb_str = tk_kayit.para_birimi
+                durum_str = tk_kayit.malzeme_durumu or "Malzemeli"
                 top_str = f"{baz_top:,.2f} {self.aktif_ihale.baz_para_birimi}"
             else:
-                fiyat_str, pb_str, top_str = "-", "-", "-"
+                fiyat_str, pb_str, durum_str, top_str = "-", "-", "-", "-"
 
             self.tree_fiyat_giris.insert(
-                "", "end", values=(m.id, m.stok_kodu, m.aciklama, f"{m.miktar} {m.birim}", fiyat_str, pb_str, top_str)
+                "",
+                "end",
+                values=(m.id, m.stok_kodu, m.aciklama, f"{m.miktar} {m.birim}", fiyat_str, pb_str, durum_str, top_str),
             )
 
     def _fiyat_satiri_secildi(self, event=None) -> None:
@@ -1050,6 +1065,8 @@ class AnaPencere(tk.Tk):
             ham_fiyat = self._fiyat_ham_haritasi.get(m_id)
             self.ent_birim_fiyat.insert(0, str(ham_fiyat) if ham_fiyat is not None else str(degerler[4]).replace(",", ""))
             self.cmb_teklif_pb.set(degerler[5])
+            if degerler[6] in ("Malzemeli", "Malzemesiz"):
+                self.cmb_malzeme_durumu.set(degerler[6])
 
     def _teklif_fiyati_kaydet(self) -> None:
         if not self.aktif_ihale:
@@ -1078,6 +1095,7 @@ class AnaPencere(tk.Tk):
             firma_id=firma_id,
             birim_fiyat=fiyat,
             para_birimi=self.cmb_teklif_pb.get(),
+            malzeme_durumu=self.cmb_malzeme_durumu.get(),
         )
         self.depo.teklif_kaydet(tk_nesne)
         self._firma_secildi_fiyat_yukle()
@@ -1099,6 +1117,7 @@ class AnaPencere(tk.Tk):
             firma_id=firma_id,
             birim_fiyat=None,
             para_birimi=self.aktif_ihale.baz_para_birimi,
+            malzeme_durumu="Malzemeli",
         )
         self.depo.teklif_kaydet(tk_nesne)
         self._firma_secildi_fiyat_yukle()

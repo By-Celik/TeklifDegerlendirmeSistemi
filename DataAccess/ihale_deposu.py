@@ -239,13 +239,21 @@ class IhaleDeposu:
         with self.db.baglanti_yonet() as conn:
             conn.execute(
                 """
-                INSERT INTO teklif_kalemleri (ihale_id, malzeme_id, firma_id, birim_fiyat, para_birimi)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO teklif_kalemleri (ihale_id, malzeme_id, firma_id, birim_fiyat, para_birimi, malzeme_durumu)
+                VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT(malzeme_id, firma_id) DO UPDATE SET
                     birim_fiyat = excluded.birim_fiyat,
-                    para_birimi = excluded.para_birimi
+                    para_birimi = excluded.para_birimi,
+                    malzeme_durumu = excluded.malzeme_durumu
                 """,
-                (teklif.ihale_id, teklif.malzeme_id, teklif.firma_id, teklif.birim_fiyat, teklif.para_birimi),
+                (
+                    teklif.ihale_id,
+                    teklif.malzeme_id,
+                    teklif.firma_id,
+                    teklif.birim_fiyat,
+                    teklif.para_birimi,
+                    teklif.malzeme_durumu or "Malzemeli",
+                ),
             )
 
     def teklifleri_getir(self, ihale_id: int) -> Dict[Tuple[int, int], TeklifKalemi]:

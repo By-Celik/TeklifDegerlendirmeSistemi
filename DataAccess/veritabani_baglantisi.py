@@ -86,6 +86,7 @@ class VeritabaniBaglantisi:
                     firma_id INTEGER NOT NULL,
                     birim_fiyat REAL,
                     para_birimi TEXT NOT NULL DEFAULT 'EUR',
+                    malzeme_durumu TEXT NOT NULL DEFAULT 'Malzemeli',
                     UNIQUE(malzeme_id, firma_id),
                     FOREIGN KEY (ihale_id) REFERENCES ihaleler(id) ON DELETE CASCADE,
                     FOREIGN KEY (malzeme_id) REFERENCES malzemeler(id) ON DELETE CASCADE,
@@ -107,6 +108,7 @@ class VeritabaniBaglantisi:
             self._kolon_ekle_yoksa(conn, "ihaleler", "karar_notu", "TEXT DEFAULT ''")
             self._kolon_ekle_yoksa(conn, "ihaleler", "tasarruf_tutari", "REAL NOT NULL DEFAULT 0.0")
             self._kolon_ekle_yoksa(conn, "ihaleler", "tasarruf_orani", "REAL NOT NULL DEFAULT 0.0")
+            self._kolon_ekle_yoksa(conn, "teklif_kalemleri", "malzeme_durumu", "TEXT NOT NULL DEFAULT 'Malzemeli'")
 
     @staticmethod
     def _kolon_ekle_yoksa(conn: sqlite3.Connection, tablo: str, kolon: str, tip: str) -> None:

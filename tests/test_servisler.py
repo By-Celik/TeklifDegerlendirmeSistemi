@@ -241,6 +241,40 @@ class TestTeklifSistemi(unittest.TestCase):
         self.assertTrue(firma.referans_mi)
         self.assertEqual(firma.vade_gun, 30)
 
+    def test_teklif_malzeme_durumu_kayit(self) -> None:
+        ihale_id = self.depo.ihale_olustur(Ihale(ihale_adi="Malzeme Durumu Testi"))
+        m_id = self.depo.malzeme_ekle(
+            Malzeme(ihale_id=ihale_id, sira_no=1, stok_kodu="MLZ-1", aciklama="Test Malzeme", miktar=5)
+        )
+        f_id = self.depo.firma_ekle(Firma(ihale_id=ihale_id, firma_adi="Tedarikçi X"))
+
+        self.depo.teklif_kaydet(
+            TeklifKalemi(
+                ihale_id=ihale_id,
+                malzeme_id=m_id,
+                firma_id=f_id,
+                birim_fiyat=120.0,
+                para_birimi="EUR",
+                malzeme_durumu="Malzemesiz",
+            )
+        )
+        teklifler = self.depo.teklifleri_getir(ihale_id)
+        self.assertEqual(teklifler[(m_id, f_id)].malzeme_durumu, "Malzemesiz")
+
+        self.depo.teklif_kaydet(
+            TeklifKalemi(
+                ihale_id=ihale_id,
+                malzeme_id=m_id,
+                firma_id=f_id,
+                birim_fiyat=150.0,
+                para_birimi="EUR",
+                malzeme_durumu="Malzemeli",
+            )
+        )
+        teklifler = self.depo.teklifleri_getir(ihale_id)
+        self.assertEqual(teklifler[(m_id, f_id)].malzeme_durumu, "Malzemeli")
+        self.assertEqual(teklifler[(m_id, f_id)].birim_fiyat, 150.0)
+
 
 if __name__ == "__main__":
     unittest.main()
